@@ -1,0 +1,116 @@
+{
+  "entities": {
+    "Team": {
+      "title": "Team",
+      "description": "A football team with players and positions",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "position": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["name", "players"]
+    },
+    "Stats": {
+      "title": "Statistics",
+      "description": "Top scorers, assists, and best players",
+      "type": "object",
+      "properties": {
+        "matchTime": { "type": "string" },
+        "matchDay": { "type": "string" },
+        "topScorers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "goals": { "type": "number" }
+            }
+          }
+        },
+        "topAssists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "assists": { "type": "number" }
+            }
+          }
+        },
+        "bestGoalkeeper": { "type": "string" },
+        "bestDefender": { "type": "string" }
+      }
+    },
+    "PlayerProfile": {
+      "title": "Player Profile",
+      "description": "Detailed profile for a player including achievements and video highlights",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "achievements": { "type": "string" },
+        "highlightVideo": { "type": "string", "description": "Base64 encoded video data" },
+        "youtubeUrl": { "type": "string", "description": "YouTube video link" }
+      }
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "A goal scored in a match with a highlight video",
+      "type": "object",
+      "properties": {
+        "scorer": { "type": "string" },
+        "team": { "type": "string", "enum": ["teamA", "teamB"] },
+        "videoData": { "type": "string", "description": "Base64 encoded video data" },
+        "youtubeUrl": { "type": "string", "description": "YouTube video link" },
+        "matchId": { "type": "string" }
+      }
+    },
+    "Match": {
+      "title": "Match",
+      "description": "A football match with scores, teams, and lineups",
+      "type": "object",
+      "properties": {
+        "teamAName": { "type": "string" },
+        "teamBName": { "type": "string" },
+        "scoreA": { "type": "number" },
+        "scoreB": { "type": "number" },
+        "matchDay": { "type": "string" },
+        "summary": { "type": "string", "description": "YouTube link for match highlights" },
+        "lineups": {
+          "type": "object",
+          "properties": {
+            "teamA": { "type": "array", "items": { "type": "string" } },
+            "teamB": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "Stores individual match data"
+    },
+    "/stats/global": {
+      "schema": "Stats",
+      "description": "Global statistics for scorers, assists, and awards"
+    },
+    "/players/{playerId}": {
+      "schema": "PlayerProfile",
+      "description": "Individual player profiles"
+    },
+    "/goals/{goalId}": {
+      "schema": "Goal",
+      "description": "Individual goal highlights"
+    }
+  }
+}

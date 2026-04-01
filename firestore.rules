@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "zaid.fadeel2011@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // Matches: Anyone can read, only authenticated users can update
+    match /matches/{matchId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Teams: Anyone can read, only authenticated users can update
+    match /teams/{teamId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Stats: Anyone can read, only authenticated users can update
+    match /stats/{docId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Players: Anyone can read, only authenticated users can update
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Goals: Anyone can read, only authenticated users can update
+    match /goals/{goalId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Users: Private data
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+  }
+}
